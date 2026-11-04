@@ -14,7 +14,7 @@ func newRecordCmd(a *app) *cobra.Command {
 		Use:   "record",
 		Short: "Manage DNS records",
 	}
-	cmd.AddCommand(newRecordListCmd(a), newRecordShowCmd(a))
+	cmd.AddCommand(newRecordListCmd(a), newRecordShowCmd(a), newRecordCreateCmd(a), newRecordUpdateCmd(a))
 	return cmd
 }
 
