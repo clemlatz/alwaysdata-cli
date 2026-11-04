@@ -49,6 +49,6 @@ func (e *Error) ExitCode() int {
 	}
 }
 
-func usageErrorf(format string, args ...any) *Error {
+func UsageErrorf(format string, args ...any) *Error {
 	return &Error{Kind: KindUsage, Message: fmt.Sprintf(format, args...)}
 }

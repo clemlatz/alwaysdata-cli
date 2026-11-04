@@ -41,6 +41,6 @@ func (c *Client) ResolveDomain(name string) (Domain, error) {
 	case 0:
 		return Domain{}, &Error{Kind: KindNotFound, Message: fmt.Sprintf("domaine %q introuvable ; domaines du compte : %s", name, strings.Join(names, ", "))}
 	default:
-		return Domain{}, usageErrorf("le nom %q correspond à plusieurs domaines", name)
+		return Domain{}, UsageErrorf("le nom %q correspond à plusieurs domaines", name)
 	}
 }
