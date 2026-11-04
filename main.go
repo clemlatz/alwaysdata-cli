@@ -1,7 +1,11 @@
 package main
 
-import "fmt"
+import (
+	"os"
+
+	"alwaysdata-cli/internal/cli"
+)
 
 func main() {
-	fmt.Println("alwaysdata (en construction)")
+	os.Exit(cli.Execute())
 }
