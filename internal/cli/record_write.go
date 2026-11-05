@@ -25,8 +25,8 @@ Without --apply nothing is changed: the record that would be created is shown.
 --name is relative to the domain: use "www", not "www.example.org"; leave it
 empty for the domain itself. --priority is required for MX and SRV records and
 refused for other types.`,
-		Example: `  alwaysdata record create example.org --type TXT --name _verify --value "token123"
-  alwaysdata record create example.org --type MX --value mail.example.org. --priority 10 --apply`,
+		Example: `  ad record create example.org --type TXT --name _verify --value "token123"
+  ad record create example.org --type MX --value mail.example.org. --priority 10 --apply`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := a.client()
@@ -77,13 +77,13 @@ func newRecordUpdateCmd(a *app) *cobra.Command {
 		Use:   "update <id>",
 		Short: "Update a DNS record (preview unless --apply)",
 		Long: `Update the value, ttl, priority or annotation of a DNS record, given by its
-numeric id (see "alwaysdata record list"). Only the flags you pass are changed.
+numeric id (see "ad record list"). Only the flags you pass are changed.
 
 Without --apply nothing is changed: a before/after preview is shown.
 System records (not user-defined, such as SOA) cannot be modified. To change
 a record's type or name, create a new record instead.`,
-		Example: `  alwaysdata record update 123456 --ttl 600
-  alwaysdata record update 123456 --value "new value" --apply`,
+		Example: `  ad record update 123456 --ttl 600
+  ad record update 123456 --value "new value" --apply`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := strconv.Atoi(args[0])

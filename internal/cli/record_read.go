@@ -25,9 +25,9 @@ func newRecordListCmd(a *app) *cobra.Command {
 		Short: "List the DNS records of a domain",
 		Long: `List the DNS records of a domain, given by its name (e.g. example.org).
 The table shows "@" for the domain itself (empty name).`,
-		Example: `  alwaysdata record list example.org
-  alwaysdata record list example.org --type TXT
-  alwaysdata record list example.org --json`,
+		Example: `  ad record list example.org
+  ad record list example.org --type TXT
+  ad record list example.org --json`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := a.client()
@@ -62,8 +62,8 @@ func newRecordShowCmd(a *app) *cobra.Command {
 	return &cobra.Command{
 		Use:     "show <id>",
 		Short:   "Show one DNS record",
-		Long:    "Show one DNS record by its numeric id (see `alwaysdata record list`).",
-		Example: "  alwaysdata record show 123456",
+		Long:    "Show one DNS record by its numeric id (see `ad record list`).",
+		Example: "  ad record show 123456",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := strconv.Atoi(args[0])

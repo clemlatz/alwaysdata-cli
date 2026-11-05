@@ -7,7 +7,7 @@ both by a human and by an AI assistant (`--json`, detailed `--help`).
 ## Install
 
 ```sh
-go build -o alwaysdata .
+go build -o ad .
 ```
 
 ## Configuration
@@ -20,10 +20,10 @@ export ALWAYSDATA_ACCOUNT=...      # account name (optional)
 ## Usage
 
 ```sh
-alwaysdata record list example.org [--type TXT]
-alwaysdata record show 123456
-alwaysdata record create example.org --type TXT --name _verify --value "token"
-alwaysdata record update 123456 --ttl 600
+ad record list example.org [--type TXT]
+ad record show 123456
+ad record create example.org --type TXT --name _verify --value "token"
+ad record update 123456 --ttl 600
 ```
 
 `create` and `update` only show a before/after **preview**. Nothing is written

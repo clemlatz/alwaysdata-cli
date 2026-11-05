@@ -154,3 +154,11 @@ func TestRefusedKeyExitsThreeWithHint(t *testing.T) {
 		t.Fatalf("code %d, stderr %q", code, errBuf.String())
 	}
 }
+
+func TestHelpUsesAdAsCommandName(t *testing.T) {
+	f := newFakeAPI(t, sample)
+	code, out, _ := run(t, f, "KEY", "record", "list", "--help")
+	if code != 0 || !strings.Contains(out, "ad record list example.org") || strings.Contains(out, "alwaysdata record") {
+		t.Fatalf("code %d\n%s", code, out)
+	}
+}

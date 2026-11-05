@@ -47,7 +47,7 @@ func (a *app) client() (*api.Client, error) {
 func Run(args []string, env Env, stdout, stderr io.Writer) int {
 	a := &app{env: env, out: stdout}
 	root := &cobra.Command{
-		Use:   "alwaysdata",
+		Use:   "ad",
 		Short: "Manage your alwaysdata account from the command line",
 		Long: `Manage your alwaysdata account through its API.
 
