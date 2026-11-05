@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 const DefaultBaseURL = "https://api.alwaysdata.com/v1"
@@ -21,7 +22,7 @@ type Client struct {
 }
 
 func New(baseURL, apiKey, account string) *Client {
-	return &Client{baseURL: strings.TrimRight(baseURL, "/"), apiKey: apiKey, account: account, http: http.DefaultClient}
+	return &Client{baseURL: strings.TrimRight(baseURL, "/"), apiKey: apiKey, account: account, http: &http.Client{Timeout: 30 * time.Second}}
 }
 
 // Do envoie une requête. body est encodé en JSON s'il n'est pas nil ;
@@ -94,5 +95,9 @@ func errorFromResponse(status int, raw []byte) *Error {
 	if msg == "" {
 		msg = http.StatusText(status)
 	}
-	return &Error{Kind: kind, Status: status, Message: fmt.Sprintf("API alwaysdata (%d) : %s", status, msg)}
+	message := fmt.Sprintf("API alwaysdata (%d) : %s", status, msg)
+	if kind == KindAuth {
+		message += " — check ALWAYSDATA_API_KEY; if the token belongs to another account or customer, also set ALWAYSDATA_ACCOUNT"
+	}
+	return &Error{Kind: kind, Status: status, Message: message}
 }

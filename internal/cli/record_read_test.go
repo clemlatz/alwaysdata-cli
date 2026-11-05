@@ -141,3 +141,16 @@ func TestUsageErrorExitsTwo(t *testing.T) {
 		t.Fatalf("code %d", code)
 	}
 }
+
+func TestRefusedKeyExitsThreeWithHint(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(401)
+		w.Write([]byte(`"Invalid token"`))
+	}))
+	defer srv.Close()
+	var out, errBuf bytes.Buffer
+	code := Run([]string{"record", "list", "example.org"}, Env{APIKey: "bad", BaseURL: srv.URL}, &out, &errBuf)
+	if code != 3 || !strings.Contains(errBuf.String(), "ALWAYSDATA_ACCOUNT") {
+		t.Fatalf("code %d, stderr %q", code, errBuf.String())
+	}
+}

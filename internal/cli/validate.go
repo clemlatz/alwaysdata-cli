@@ -31,7 +31,8 @@ func ValidateCreate(in api.RecordInput, domainName string) error {
 	if !nameChars.MatchString(in.Name) {
 		return api.UsageErrorf("name %q invalide : uniquement a-z, 0-9, '-', '_' et '.'", in.Name)
 	}
-	if in.Name == domainName || strings.HasSuffix(in.Name, "."+domainName) {
+	name := strings.TrimSuffix(in.Name, ".") // "www.example.org." est le même nom que "www.example.org"
+	if name == domainName || strings.HasSuffix(name, "."+domainName) {
 		return api.UsageErrorf("name %q contient le nom du domaine ; retirez le suffixe %q (ex. --name www)", in.Name, "."+domainName)
 	}
 	if in.Value == "" {

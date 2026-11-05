@@ -99,3 +99,28 @@ func TestDoDecodesJSON(t *testing.T) {
 		t.Fatalf("name = %q", out.Name)
 	}
 }
+
+func TestNewClientHasTimeout(t *testing.T) {
+	if New("http://x", "K", "").http.Timeout <= 0 {
+		t.Fatal("le client HTTP doit avoir un délai maximal")
+	}
+}
+
+func TestAuthErrorMentionsEnvironmentVariables(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(401)
+		w.Write([]byte(`"Invalid token"`))
+	}))
+	defer srv.Close()
+
+	err := New(srv.URL, "K", "").Do("GET", "/x/", nil, nil, nil)
+	apiErr, ok := err.(*Error)
+	if !ok || apiErr.Kind != KindAuth {
+		t.Fatalf("erreur = %#v", err)
+	}
+	for _, want := range []string{"ALWAYSDATA_API_KEY", "ALWAYSDATA_ACCOUNT"} {
+		if !strings.Contains(apiErr.Message, want) {
+			t.Fatalf("message sans %s: %q", want, apiErr.Message)
+		}
+	}
+}

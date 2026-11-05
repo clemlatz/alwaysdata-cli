@@ -102,3 +102,9 @@ func TestValidatePatchRejectsBadTTL(t *testing.T) {
 	cur := api.Record{ID: 1, Type: "A", IsUserDefined: true}
 	wantUsage(t, ValidatePatch(api.RecordPatch{TTL: intp(0)}, cur), "ttl")
 }
+
+func TestValidateCreateRejectsDomainSuffixWithTrailingDot(t *testing.T) {
+	in := validTXT()
+	in.Name = "www.example.org."
+	wantUsage(t, ValidateCreate(in, "example.org"), "example.org")
+}
