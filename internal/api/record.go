@@ -7,17 +7,37 @@ import (
 	"strings"
 )
 
+// DomainLink est la référence à un domaine telle que l'API la renvoie :
+// {"href": "/v1/domain/<id>/"}.
+type DomainLink struct {
+	Href string `json:"href"`
+}
+
+func DomainRef(id int) DomainLink {
+	return DomainLink{Href: fmt.Sprintf("/v1/domain/%d/", id)}
+}
+
+// ID extrait l'identifiant du domaine du lien (0 si le lien est illisible).
+func (l DomainLink) ID() int {
+	trimmed := strings.Trim(l.Href, "/")
+	id, err := strconv.Atoi(trimmed[strings.LastIndex(trimmed, "/")+1:])
+	if err != nil {
+		return 0
+	}
+	return id
+}
+
 type Record struct {
-	ID            int    `json:"id"`
-	Domain        int    `json:"domain"`
-	Type          string `json:"type"`
-	Name          string `json:"name"`
-	Value         string `json:"value"`
-	Priority      *int   `json:"priority"`
-	TTL           int    `json:"ttl"`
-	Annotation    string `json:"annotation"`
-	IsUserDefined bool   `json:"is_user_defined"`
-	IsActive      bool   `json:"is_active"`
+	ID            int        `json:"id"`
+	Domain        DomainLink `json:"domain"`
+	Type          string     `json:"type"`
+	Name          string     `json:"name"`
+	Value         string     `json:"value"`
+	Priority      *int       `json:"priority"`
+	TTL           int        `json:"ttl"`
+	Annotation    string     `json:"annotation"`
+	IsUserDefined bool       `json:"is_user_defined"`
+	IsActive      bool       `json:"is_active"`
 }
 
 // RecordInput décrit un enregistrement à créer.
@@ -51,7 +71,7 @@ func (c *Client) ListRecords(domainID int) ([]Record, error) {
 	}
 	var recs []Record
 	for _, r := range all {
-		if r.Domain == domainID {
+		if r.Domain.ID() == domainID {
 			recs = append(recs, r)
 		}
 	}

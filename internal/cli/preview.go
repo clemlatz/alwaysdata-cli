@@ -12,7 +12,7 @@ type Preview struct {
 
 func BuildCreatePreview(in api.RecordInput) Preview {
 	after := api.Record{
-		Domain: in.Domain, Type: in.Type, Name: in.Name, Value: in.Value,
+		Domain: api.DomainRef(in.Domain), Type: in.Type, Name: in.Name, Value: in.Value,
 		Priority: in.Priority, TTL: in.TTL, Annotation: in.Annotation,
 		IsUserDefined: true, IsActive: true,
 	}

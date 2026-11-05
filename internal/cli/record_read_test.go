@@ -51,7 +51,7 @@ func (f *fakeAPI) handle(w http.ResponseWriter, r *http.Request) {
 		json.NewDecoder(r.Body).Decode(&body)
 		f.bodies = append(f.bodies, body)
 		if r.Method == "POST" {
-			f.records = append(f.records, api.Record{ID: 99, Domain: 2, Type: "TXT", Name: "cli-test", Value: "hello", TTL: 300, IsUserDefined: true})
+			f.records = append(f.records, api.Record{ID: 99, Domain: api.DomainRef(2), Type: "TXT", Name: "cli-test", Value: "hello", TTL: 300, IsUserDefined: true})
 			w.Header().Set("Location", "/record/99/")
 			w.WriteHeader(201)
 			return
@@ -78,9 +78,9 @@ func run(t *testing.T, f *fakeAPI, key string, args ...string) (code int, stdout
 }
 
 var sample = []api.Record{
-	{ID: 1, Domain: 2, Type: "TXT", Name: "cli-test", Value: "hello", TTL: 300, IsUserDefined: true},
-	{ID: 2, Domain: 2, Type: "A", Name: "www", Value: "1.2.3.4", TTL: 300, IsUserDefined: true},
-	{ID: 3, Domain: 2, Type: "SOA", Name: "", Value: "ns", TTL: 300, IsUserDefined: false},
+	{ID: 1, Domain: api.DomainRef(2), Type: "TXT", Name: "cli-test", Value: "hello", TTL: 300, IsUserDefined: true},
+	{ID: 2, Domain: api.DomainRef(2), Type: "A", Name: "www", Value: "1.2.3.4", TTL: 300, IsUserDefined: true},
+	{ID: 3, Domain: api.DomainRef(2), Type: "SOA", Name: "", Value: "ns", TTL: 300, IsUserDefined: false},
 }
 
 func TestRecordListFiltersByType(t *testing.T) {

@@ -11,8 +11,8 @@ import (
 
 func sampleRecords() []api.Record {
 	return []api.Record{
-		{ID: 1, Domain: 2, Type: "TXT", Name: "cli-test", Value: "hello", TTL: 300, Annotation: "test cli", IsUserDefined: true},
-		{ID: 2, Domain: 2, Type: "MX", Name: "", Value: "mail.example.org.", Priority: intp(10), TTL: 600, IsUserDefined: true},
+		{ID: 1, Domain: api.DomainRef(2), Type: "TXT", Name: "cli-test", Value: "hello", TTL: 300, Annotation: "test cli", IsUserDefined: true},
+		{ID: 2, Domain: api.DomainRef(2), Type: "MX", Name: "", Value: "mail.example.org.", Priority: intp(10), TTL: 600, IsUserDefined: true},
 	}
 }
 

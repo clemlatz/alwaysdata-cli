@@ -7,7 +7,7 @@ import (
 )
 
 func TestBuildUpdatePreviewShowsBeforeAndAfter(t *testing.T) {
-	cur := api.Record{ID: 7, Domain: 1, Type: "TXT", Name: "cli-test", Value: "x", TTL: 300, IsUserDefined: true}
+	cur := api.Record{ID: 7, Domain: api.DomainRef(1), Type: "TXT", Name: "cli-test", Value: "x", TTL: 300, IsUserDefined: true}
 	p := BuildUpdatePreview(cur, api.RecordPatch{TTL: intp(600)})
 
 	if !p.DryRun || p.Action != "update" {

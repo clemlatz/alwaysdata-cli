@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -13,7 +14,7 @@ func TestListRecordsOnlyReturnsDomain(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotQuery = r.URL.Query().Get("domain")
 		// Le serveur renvoie aussi un enregistrement d'un autre domaine : il doit être écarté.
-		w.Write([]byte(`[{"id":1,"domain":2,"type":"A","name":"a"},{"id":2,"domain":9,"type":"A","name":"b"}]`))
+		w.Write([]byte(`[{"id":1,"domain":{"href":"/v1/domain/2/"},"type":"A","name":"a"},{"id":2,"domain":{"href":"/v1/domain/9/"},"type":"A","name":"b"}]`))
 	}))
 	defer srv.Close()
 
@@ -53,7 +54,7 @@ func TestCreateRecordSendsFields(t *testing.T) {
 			w.WriteHeader(201)
 			return
 		}
-		w.Write([]byte(`{"id":77,"domain":2,"type":"TXT","name":"cli-test","value":"hello","ttl":300}`))
+		w.Write([]byte(`{"id":77,"domain":{"href":"/v1/domain/2/"},"type":"TXT","name":"cli-test","value":"hello","ttl":300}`))
 	}))
 	defer srv.Close()
 
@@ -97,5 +98,20 @@ func TestUpdateRecordSendsOnlySetFields(t *testing.T) {
 	}
 	if rec.Value != "nouvelle" {
 		t.Fatalf("enregistrement relu = %+v", rec)
+	}
+}
+
+func TestRecordDecodesRealAPIShape(t *testing.T) {
+	raw := `{"id":1001,"domain":{"href":"/v1/domain/12345/"},"type":"MX","name":"","value":"mx2.alwaysdata.com","priority":20,"ttl":300,"href":"/v1/record/1001/","annotation":"","is_user_defined":false,"is_active":true}`
+	var rec Record
+	if err := json.Unmarshal([]byte(raw), &rec); err != nil {
+		t.Fatal(err)
+	}
+	if rec.Domain.ID() != 12345 || rec.ID != 1001 || *rec.Priority != 20 {
+		t.Fatalf("enregistrement = %+v", rec)
+	}
+	out, _ := json.Marshal(rec)
+	if !strings.Contains(string(out), `"domain":{"href":"/v1/domain/12345/"}`) {
+		t.Fatalf("le lien domain doit être conservé tel que l'API l'envoie: %s", out)
 	}
 }
