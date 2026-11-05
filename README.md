@@ -39,3 +39,7 @@ Exit codes: 0 success, 1 API error, 2 usage error, 3 authentication, 4 not found
 - No deletion yet: delete test records from the alwaysdata web interface.
 - Only `value`, `ttl`, `priority` and `annotation` can be updated; system
   records (such as SOA) are refused.
+
+## License
+
+[MIT](LICENSE)
