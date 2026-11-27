@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -81,6 +82,16 @@ func (c *Client) do(method, path string, query url.Values, body any, out any) (h
 		}
 	}
 	return resp.Header, nil
+}
+
+// idFromLocation lit l'identifiant d'une ressource créée dans l'en-tête Location.
+func idFromLocation(header http.Header) (int, error) {
+	location := strings.TrimRight(header.Get("Location"), "/")
+	id, err := strconv.Atoi(location[strings.LastIndex(location, "/")+1:])
+	if err != nil {
+		return 0, &Error{Kind: KindAPI, Message: "création réussie mais identifiant introuvable dans la réponse"}
+	}
+	return id, nil
 }
 
 func errorFromResponse(status int, raw []byte) *Error {

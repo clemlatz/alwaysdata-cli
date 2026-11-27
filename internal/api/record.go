@@ -97,10 +97,9 @@ func (c *Client) CreateRecord(in RecordInput) (Record, error) {
 	if created.ID != 0 {
 		return created, nil
 	}
-	location := strings.TrimRight(header.Get("Location"), "/")
-	id, convErr := strconv.Atoi(location[strings.LastIndex(location, "/")+1:])
-	if convErr != nil {
-		return Record{}, &Error{Kind: KindAPI, Message: "création réussie mais identifiant introuvable dans la réponse"}
+	id, err := idFromLocation(header)
+	if err != nil {
+		return Record{}, err
 	}
 	return c.GetRecord(id)
 }
