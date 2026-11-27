@@ -88,7 +88,7 @@ func TestMailboxErrorRedactsPassword(t *testing.T) {
 			t.Fatal("erreur attendue")
 		}
 		msg := err.Error()
-		for _, leak := range []string{password, `pa\"ss<w>`, `pa\"ss<w>`} {
+		for _, leak := range []string{password, `pa\"ss\u003cw\u003e`, `pa\"ss<w>`} {
 			if strings.Contains(msg, leak) {
 				t.Fatalf("mot de passe visible (%s) : %s", leak, msg)
 			}
@@ -100,12 +100,12 @@ func TestMailboxErrorRedactsPassword(t *testing.T) {
 func TestMailboxErrorRedactsASCIIEscapedPassword(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(400)
-		w.Write([]byte(`{"password":["café🔑 \"x\" refused"]}`))
+		w.Write([]byte(`{"password":["caf\u00e9\ud83d\udd11 \"x\" refused"]}`))
 	}))
 	defer srv.Close()
 	password := "café🔑"
 	_, err := New(srv.URL, "K", "").UpdateMailbox(7, MailboxPatch{Password: &password})
-	if err == nil || strings.Contains(err.Error(), `café`) || !strings.Contains(err.Error(), "[redacted]") {
+	if err == nil || strings.Contains(err.Error(), `caf\u00e9`) || !strings.Contains(err.Error(), "[redacted]") {
 		t.Fatalf("erreur = %v", err)
 	}
 }
