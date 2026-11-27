@@ -16,7 +16,7 @@ type Mailbox struct {
 	Domain            DomainLink `json:"domain"`
 	Name              string     `json:"name"`
 	QuotaEnabled      bool       `json:"quota_enabled"`
-	QuotaStorage      *int       `json:"quota_storage"` // en Mo
+	QuotaStorage      *float64   `json:"quota_storage"` // en Mo ; l'API renvoie 100.0
 	RedirectEnabled   bool       `json:"redirect_enabled"`
 	RedirectTo        *string    `json:"redirect_to"`
 	RedirectLocalCopy bool       `json:"redirect_local_copy"`

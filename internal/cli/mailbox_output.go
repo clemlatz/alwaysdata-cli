@@ -14,7 +14,7 @@ func displayQuota(b api.Mailbox) string {
 	if !b.QuotaEnabled || b.QuotaStorage == nil {
 		return "none"
 	}
-	return strconv.Itoa(*b.QuotaStorage) + " MB"
+	return strconv.FormatFloat(*b.QuotaStorage, 'f', -1, 64) + " MB"
 }
 
 // displayRedirect donne les destinataires d'une redirection active.

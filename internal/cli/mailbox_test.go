@@ -21,7 +21,7 @@ type fakeMail struct {
 }
 
 const sampleBoxes = `[
-{"id":1,"domain":{"href":"/v1/domain/2/"},"name":"contact","password":"s3cret","quota_enabled":true,"quota_storage":2000,"redirect_enabled":false,"redirect_to":null,"redirect_local_copy":true,"annotation":"Accueil"},
+{"id":1,"domain":{"href":"/v1/domain/2/"},"name":"contact","password":"s3cret","quota_enabled":true,"quota_storage":2000.0,"redirect_enabled":false,"redirect_to":null,"redirect_local_copy":true,"annotation":"Accueil"},
 {"id":2,"domain":{"href":"/v1/domain/3/"},"name":"info","quota_enabled":false,"quota_storage":null,"redirect_enabled":true,"redirect_to":"a@x.fr b@y.fr","redirect_local_copy":true,"annotation":""}
 ]`
 
@@ -29,7 +29,8 @@ func newFakeMail(t *testing.T) *fakeMail {
 	t.Helper()
 	f := &fakeMail{}
 	f.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var boxes []map[string]any
+		// Servies telles quelles : réencoder changerait 2000.0 en 2000.
+		var boxes []json.RawMessage
 		json.Unmarshal([]byte(sampleBoxes), &boxes)
 		switch {
 		case r.Method == "GET" && r.URL.Path == "/domain/":

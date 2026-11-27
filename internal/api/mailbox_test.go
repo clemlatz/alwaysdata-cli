@@ -109,3 +109,14 @@ func TestMailboxErrorRedactsASCIIEscapedPassword(t *testing.T) {
 		t.Fatalf("erreur = %v", err)
 	}
 }
+
+// L'API réelle renvoie le quota sous la forme d'un nombre décimal.
+func TestMailboxDecodesRealQuotaShape(t *testing.T) {
+	var box Mailbox
+	if err := json.Unmarshal([]byte(`{"id":1,"quota_enabled":true,"quota_storage":100.0}`), &box); err != nil {
+		t.Fatal(err)
+	}
+	if box.QuotaStorage == nil || *box.QuotaStorage != 100 {
+		t.Fatalf("quota = %v", box.QuotaStorage)
+	}
+}

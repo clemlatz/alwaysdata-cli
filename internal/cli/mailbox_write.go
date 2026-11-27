@@ -17,6 +17,15 @@ const passwordHelp = `The password is never a command-line value. It is asked fo
 typed twice at a hidden prompt, or, when standard input is not a terminal, read
 from its first line (e.g. pass show mail/contact | ad mailbox ... --apply).`
 
+// megabytes convertit un quota saisi au format que renvoie l'API.
+func megabytes(quota *int) *float64 {
+	if quota == nil {
+		return nil
+	}
+	v := float64(*quota)
+	return &v
+}
+
 // MailboxPreview décrit ce qu'une écriture sur une boîte ferait.
 type MailboxPreview struct {
 	DryRun         bool         `json:"dry_run"`
@@ -170,7 +179,7 @@ also pass --keep-copy.
 			in.Domain = domain.ID
 			if !apply {
 				after := api.Mailbox{
-					Domain: api.DomainRef(domain.ID), Name: name, QuotaEnabled: in.QuotaEnabled, QuotaStorage: in.QuotaStorage,
+					Domain: api.DomainRef(domain.ID), Name: name, QuotaEnabled: in.QuotaEnabled, QuotaStorage: megabytes(in.QuotaStorage),
 					RedirectEnabled: in.RedirectEnabled, RedirectTo: in.RedirectTo, RedirectLocalCopy: in.RedirectLocalCopy, Annotation: note,
 				}
 				return RenderMailboxPreview(a.out, newMailboxPreview("create", address, nil, after, true), a.asJSON)
@@ -218,7 +227,7 @@ func (c mailboxChanges) build(current api.Mailbox, changed func(string) bool) (a
 			return fail(err)
 		}
 		patch.QuotaEnabled, patch.QuotaStorage = &yes, &c.quota
-		after.QuotaEnabled, after.QuotaStorage = true, &c.quota
+		after.QuotaEnabled, after.QuotaStorage = true, megabytes(&c.quota)
 	}
 	if c.noQuota {
 		patch.QuotaEnabled = &no
