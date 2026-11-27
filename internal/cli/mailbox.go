@@ -16,7 +16,7 @@ func newMailboxCmd(a *app) *cobra.Command {
 		Long: `Manage mailboxes, each designated by its e-mail address.
 Mailboxes can be listed and shown, but not deleted or renamed.`,
 	}
-	cmd.AddCommand(newMailboxListCmd(a), newMailboxShowCmd(a))
+	cmd.AddCommand(newMailboxListCmd(a), newMailboxShowCmd(a), newMailboxCreateCmd(a), newMailboxUpdateCmd(a))
 	return cmd
 }
 

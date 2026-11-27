@@ -14,6 +14,8 @@ type Env struct {
 	APIKey  string
 	Account string
 	BaseURL string
+	// ReadPassword lit le mot de passe d'une boîte mail.
+	ReadPassword func() (string, error)
 }
 
 func EnvFromOS() Env {
@@ -21,6 +23,8 @@ func EnvFromOS() Env {
 		APIKey:  os.Getenv("ALWAYSDATA_API_KEY"),
 		Account: os.Getenv("ALWAYSDATA_ACCOUNT"),
 		BaseURL: api.DefaultBaseURL,
+
+		ReadPassword: readPasswordFromOS,
 	}
 }
 
