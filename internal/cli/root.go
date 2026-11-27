@@ -63,7 +63,7 @@ show a preview unless --apply is given.`,
 	root.SetErr(stderr)
 	root.SetArgs(args)
 	root.PersistentFlags().BoolVar(&a.asJSON, "json", false, "output raw JSON (errors are JSON on stderr)")
-	root.AddCommand(newRecordCmd(a))
+	root.AddCommand(newRecordCmd(a), newMailboxCmd(a))
 
 	if err := root.Execute(); err != nil {
 		RenderError(stderr, err, a.asJSON)
