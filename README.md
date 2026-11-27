@@ -69,8 +69,6 @@ Exit codes: 0 success, 1 API error, 2 usage error, 3 authentication, 4 not found
 - No deletion yet: use the alwaysdata web interface.
 - Mailboxes cannot be renamed. Auto-responder, anti-spam, purge, Sieve and
   mailbox rules are not managed.
-- Mailbox commands follow the [API documentation](https://api.alwaysdata.com/v1/mailbox/doc/)
-  but have not yet been verified against a real account.
 - For DNS records, only `value`, `ttl`, `priority` and `annotation` can be updated; system
   records (such as SOA) are refused.
 

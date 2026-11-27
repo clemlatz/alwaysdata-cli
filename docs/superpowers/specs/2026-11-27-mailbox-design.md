@@ -49,3 +49,11 @@ string. The list is filtered by domain on the client.
 
 ## Language
 New help and messages are in English. Existing French messages are left as is.
+
+## Verified against the real API (2026-11-27)
+- The assumptions above hold for list, get, POST and PATCH.
+- `quota_storage` is returned as a decimal number (`100.0`).
+- GET returns a `password` field that is not always empty; `ad` ignores it.
+- Disabling a redirection or a quota keeps `redirect_to`,
+  `redirect_local_copy` and `quota_storage`.
+- Not verified: mailbox login and mail delivery.
