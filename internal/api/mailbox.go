@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"unicode/utf16"
 )
 
 // Mailbox est une boîte mail. Elle n'a volontairement pas de champ mot de passe :
@@ -119,7 +120,23 @@ func redact(err error, secret string) error {
 		}
 	}
 	for _, form := range forms {
+		forms = append(forms, asciiEscape(form))
+	}
+	for _, form := range forms {
 		apiErr.Message = strings.ReplaceAll(apiErr.Message, form, "[redacted]")
 	}
 	return apiErr
+}
+
+// asciiEscape écrit les caractères non ASCII sous la forme \uXXXX.
+func asciiEscape(s string) string {
+	var b strings.Builder
+	for _, unit := range utf16.Encode([]rune(s)) {
+		if unit < 0x80 {
+			b.WriteRune(rune(unit))
+		} else {
+			fmt.Fprintf(&b, `\u%04x`, unit)
+		}
+	}
+	return b.String()
 }

@@ -95,3 +95,17 @@ func TestMailboxErrorRedactsPassword(t *testing.T) {
 		}
 	}
 }
+
+// Certains serveurs (Python notamment) échappent tout caractère non ASCII.
+func TestMailboxErrorRedactsASCIIEscapedPassword(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(400)
+		w.Write([]byte(`{"password":["café🔑 \"x\" refused"]}`))
+	}))
+	defer srv.Close()
+	password := "café🔑"
+	_, err := New(srv.URL, "K", "").UpdateMailbox(7, MailboxPatch{Password: &password})
+	if err == nil || strings.Contains(err.Error(), `café`) || !strings.Contains(err.Error(), "[redacted]") {
+		t.Fatalf("erreur = %v", err)
+	}
+}
