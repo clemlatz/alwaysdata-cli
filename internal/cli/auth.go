@@ -48,6 +48,14 @@ func newAuthCmd(a *app) *cobra.Command {
 		Long: `Save the API key in the system keychain, so it does not have to be provided
 on every use. ALWAYSDATA_API_KEY, when set, takes precedence over the saved key.
 These commands only change local state: they need no --apply.`,
+		// Sans RunE, cobra accepterait un nom inconnu et sortirait avec 0.
+		Args: func(cmd *cobra.Command, args []string) error {
+			if len(args) > 0 {
+				return api.UsageErrorf("unknown subcommand: see `%s --help`", cmd.CommandPath())
+			}
+			return nil
+		},
+		RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 	}
 	// Hérité par les sous-commandes.
 	cmd.SetFlagErrorFunc(hideFlagError)

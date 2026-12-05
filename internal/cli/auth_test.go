@@ -123,7 +123,7 @@ func TestLoginStoreFailure(t *testing.T) {
 func TestLoginNeverEchoesArguments(t *testing.T) {
 	cases := [][]string{
 		{"login", "SECRET"}, {"login", "-kSECRET"}, {"login", "--key=SECRET"}, {"login", "--json=SECRET"},
-		{"status", "SECRET"}, {"logout", "SECRET"}, {"-kSECRET"},
+		{"status", "SECRET"}, {"logout", "SECRET"}, {"-kSECRET"}, {"SECRET"}, {"logn", "SECRET"},
 	}
 	for _, args := range cases {
 		code, out, stderr := runAuth(loginEnv("http://127.0.0.1:1", &fakeStore{}), args...)
@@ -201,4 +201,11 @@ func TestLogout(t *testing.T) {
 
 func TestStatusUnreadableKeychain(t *testing.T) {
 	checkStatus(t, Env{Store: &fakeStore{err: errors.New("boom")}}, 3, "keychain", "-", "-")
+}
+
+func TestAuthAloneShowsHelp(t *testing.T) {
+	code, out, stderr := runAuth(Env{})
+	if code != 0 || !strings.Contains(out, "login") {
+		t.Fatalf("code %d: %s%s", code, out, stderr)
+	}
 }
