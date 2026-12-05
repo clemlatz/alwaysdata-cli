@@ -59,3 +59,10 @@ Wording of messages, code layout, and which cheap API call checks the key.
 
 ## Documentation
 README, CHANGELOG, help text and CLAUDE.md.
+
+## Verified for real (2026-12-05, macOS)
+- `login` from a pipe and from a terminal (hidden key, empty account), then
+  `status`, a record list and `logout`, against the real keychain and API.
+- A bogus key is refused with a 401 and not saved.
+- Not verified: Ctrl-C during the prompt, a token that needs an account name,
+  Linux and Windows keychains.
