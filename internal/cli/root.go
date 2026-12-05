@@ -19,6 +19,9 @@ type Env struct {
 	Store credentials.Store
 	// ReadPassword lit le mot de passe d'une boîte mail.
 	ReadPassword func() (string, error)
+	// ReadAPIKey et PromptAccount servent à `auth login`.
+	ReadAPIKey    func() (string, error)
+	PromptAccount func() (string, error)
 }
 
 func EnvFromOS() Env {
@@ -28,7 +31,9 @@ func EnvFromOS() Env {
 		BaseURL: api.DefaultBaseURL,
 		Store:   credentials.Keychain{},
 
-		ReadPassword: readPasswordFromOS,
+		ReadPassword:  readPasswordFromOS,
+		ReadAPIKey:    readAPIKeyFromOS,
+		PromptAccount: promptAccountFromOS,
 	}
 }
 
