@@ -7,13 +7,16 @@ import (
 	"github.com/spf13/cobra"
 
 	"alwaysdata-cli/internal/api"
+	"alwaysdata-cli/internal/credentials"
 )
 
-// Env regroupe la configuration lue dans l'environnement.
+// Env regroupe tout ce qui vient de l'extérieur du programme.
 type Env struct {
 	APIKey  string
 	Account string
 	BaseURL string
+	// Store conserve la clé enregistrée ; nil si rien ne peut l'être.
+	Store credentials.Store
 	// ReadPassword lit le mot de passe d'une boîte mail.
 	ReadPassword func() (string, error)
 }
@@ -23,6 +26,7 @@ func EnvFromOS() Env {
 		APIKey:  os.Getenv("ALWAYSDATA_API_KEY"),
 		Account: os.Getenv("ALWAYSDATA_ACCOUNT"),
 		BaseURL: api.DefaultBaseURL,
+		Store:   credentials.Keychain{},
 
 		ReadPassword: readPasswordFromOS,
 	}
@@ -41,10 +45,11 @@ type app struct {
 }
 
 func (a *app) client() (*api.Client, error) {
-	if a.env.APIKey == "" {
-		return nil, &api.Error{Kind: api.KindAuth, Message: "ALWAYSDATA_API_KEY is not set: create an API token in your alwaysdata profile and export it"}
+	creds, _, err := a.credentials()
+	if err != nil {
+		return nil, err
 	}
-	return api.New(a.env.BaseURL, a.env.APIKey, a.env.Account), nil
+	return api.New(a.env.BaseURL, creds.APIKey, creds.Account), nil
 }
 
 // Run exécute une commande avec les arguments donnés et renvoie le code de sortie.
