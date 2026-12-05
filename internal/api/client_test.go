@@ -129,7 +129,7 @@ func TestErrorRedactsAPIKey(t *testing.T) {
 	const key = `k3y"<x>`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(401)
-		w.Write([]byte(`bad token k3y"<x> {"token":"k3y\"<x>","other":"k3y\"<x>"}`))
+		w.Write([]byte(`bad token k3y"<x> {"token":"k3y\"\u003cx\u003e","other":"k3y\"<x>"}`))
 	}))
 	defer srv.Close()
 
@@ -138,7 +138,7 @@ func TestErrorRedactsAPIKey(t *testing.T) {
 		t.Fatal("erreur attendue")
 	}
 	msg := err.Error()
-	for _, form := range []string{key, `k3y\"<x>`, `k3y\"<x>`} {
+	for _, form := range []string{key, `k3y\"\u003cx\u003e`, `k3y\"<x>`} {
 		if strings.Contains(msg, form) {
 			t.Fatalf("clé présente (%s): %s", form, msg)
 		}
