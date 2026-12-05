@@ -47,26 +47,16 @@ func confirmPassword(read func(prompt string) (string, error)) (string, error) {
 	return first, nil
 }
 
-// readPasswordFromOS utilise une saisie masquée sur un terminal, et lit sinon
-// l'entrée standard.
-func readPasswordFromOS() (string, error) {
-	fd := int(os.Stdin.Fd())
-	if !term.IsTerminal(fd) {
-		return readPasswordLine(os.Stdin)
-	}
-
-	// Une interruption pendant la saisie ne doit pas laisser le terminal muet.
+// restoreOnInterrupt évite qu'une interruption pendant une saisie masquée
+// laisse le terminal muet. stop met fin à la surveillance.
+func restoreOnInterrupt(fd int) (stop func(), err error) {
 	state, err := term.GetState(fd)
 	if err != nil {
-		return "", api.UsageErrorf("cannot read the password: %v", err)
+		return nil, err
 	}
 	signals := make(chan os.Signal, 1)
 	done := make(chan struct{})
 	signal.Notify(signals, syscall.SIGINT, syscall.SIGTERM)
-	defer func() {
-		signal.Stop(signals)
-		close(done)
-	}()
 	go func() {
 		select {
 		case <-signals:
@@ -76,6 +66,25 @@ func readPasswordFromOS() (string, error) {
 		case <-done:
 		}
 	}()
+	return func() {
+		signal.Stop(signals)
+		close(done)
+	}, nil
+}
+
+// readPasswordFromOS utilise une saisie masquée sur un terminal, et lit sinon
+// l'entrée standard.
+func readPasswordFromOS() (string, error) {
+	fd := int(os.Stdin.Fd())
+	if !term.IsTerminal(fd) {
+		return readPasswordLine(os.Stdin)
+	}
+
+	stop, err := restoreOnInterrupt(fd)
+	if err != nil {
+		return "", api.UsageErrorf("cannot read the password: %v", err)
+	}
+	defer stop()
 
 	return confirmPassword(func(prompt string) (string, error) {
 		fmt.Fprint(os.Stderr, prompt)
