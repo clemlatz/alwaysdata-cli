@@ -65,8 +65,9 @@ func Run(args []string, env Env, stdout, stderr io.Writer) int {
 		Short: "Manage your alwaysdata account from the command line",
 		Long: `Manage your alwaysdata account through its API.
 
-Authentication: set ALWAYSDATA_API_KEY (API token from your alwaysdata profile)
-and, if needed, ALWAYSDATA_ACCOUNT (account name).
+Authentication: run "ad auth login" once to save your API token (from your
+alwaysdata profile) in the system keychain, or set ALWAYSDATA_API_KEY and, if
+needed, ALWAYSDATA_ACCOUNT (account name).
 
 Use --json for machine-readable output. Commands that change something only
 show a preview unless --apply is given.`,
@@ -77,7 +78,7 @@ show a preview unless --apply is given.`,
 	root.SetErr(stderr)
 	root.SetArgs(args)
 	root.PersistentFlags().BoolVar(&a.asJSON, "json", false, "output raw JSON (errors are JSON on stderr)")
-	root.AddCommand(newRecordCmd(a), newMailboxCmd(a))
+	root.AddCommand(newAuthCmd(a), newRecordCmd(a), newMailboxCmd(a))
 
 	if err := root.Execute(); err != nil {
 		RenderError(stderr, err, a.asJSON)
