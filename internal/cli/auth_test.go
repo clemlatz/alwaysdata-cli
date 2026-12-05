@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -224,6 +225,21 @@ func TestAuthJSONReportsEnvironmentOverride(t *testing.T) {
 			if got["environment_overrides"] != (envKey != "") {
 				t.Errorf("%s avec %q: %v", command, envKey, got)
 			}
+		}
+	}
+}
+
+func TestLogoutWithoutKeychain(t *testing.T) {
+	missing := &fakeStore{err: fmt.Errorf("%w: boom", credentials.ErrNoKeychain)}
+	for _, env := range []Env{{Store: missing}, {}} {
+		code, out, stderr := runAuth(env, "logout")
+		if code != 0 || out != "No system keychain is reachable from this session: nothing was removed.\n" {
+			t.Fatalf("code %d: %s%s", code, out, stderr)
+		}
+		_, out, _ = runAuth(env, "logout", "--json")
+		var got map[string]any
+		if err := json.Unmarshal([]byte(out), &got); err != nil || got["removed"] != false {
+			t.Fatalf("out = %s (%v)", out, err)
 		}
 	}
 }

@@ -42,7 +42,8 @@ With `ALWAYSDATA_API_KEY` set, the saved account is ignored too. With only
 `ALWAYSDATA_ACCOUNT` set, it replaces the saved account.
 
 On a Linux machine without a Secret Service (a headless server, typically),
-`login` fails: use the environment variable.
+`login` fails: use the environment variable. `logout` then says that nothing was
+removed.
 
 On macOS the key is stored through the `security` tool, so another program
 running in your session, an AI assistant included, may be able to read it back.

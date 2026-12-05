@@ -15,7 +15,9 @@ account only.
 - `ad auth status`: where the credentials come from (environment, keychain or
   none), the account name, and whether the API accepts the key. Supports
   `--json`. Without credentials, or with a refused key, exits 3.
-- `ad auth logout`: removes the saved credentials. Succeeds if there are none.
+- `ad auth logout`: removes the saved credentials. Succeeds if there are none,
+  and also, saying nothing was removed, when no keychain is reachable. A keychain
+  that fails (locked, refused) is still an error.
   Says so if `ALWAYSDATA_API_KEY` is still set.
 
 None of them needs `--apply`: they only change local state.

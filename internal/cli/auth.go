@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"text/tabwriter"
 
@@ -163,16 +164,25 @@ func newAuthLogoutCmd(a *app) *cobra.Command {
 		Short: "Remove the saved API key",
 		Args:  noSecretArgs,
 		RunE: func(*cobra.Command, []string) error {
-			if a.env.Store == nil {
-				return keychainError("no system keychain available")
-			}
-			if err := a.env.Store.Delete(); err != nil {
-				return keychainError("cannot remove the saved API key from the system keychain: %v", err)
+			// Sans trousseau joignable, il n'y a rien à faire : ce n'est pas un échec.
+			removed := a.env.Store != nil
+			if removed {
+				err := a.env.Store.Delete()
+				switch {
+				case errors.Is(err, credentials.ErrNoKeychain):
+					removed = false
+				case err != nil:
+					return keychainError("cannot remove the saved API key from the system keychain: %v", err)
+				}
 			}
 			if a.asJSON {
-				return writeJSON(a.out, map[string]any{"removed": true, "environment_overrides": a.env.APIKey != ""})
+				return writeJSON(a.out, map[string]any{"removed": removed, "environment_overrides": a.env.APIKey != ""})
 			}
-			fmt.Fprintln(a.out, "Saved key removed.")
+			if removed {
+				fmt.Fprintln(a.out, "Saved key removed.")
+			} else {
+				fmt.Fprintln(a.out, "No system keychain is reachable from this session: nothing was removed.")
+			}
 			if a.env.APIKey != "" {
 				fmt.Fprintln(a.out, "Note: ALWAYSDATA_API_KEY is still set and will be used.")
 			}
