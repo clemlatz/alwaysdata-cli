@@ -12,10 +12,39 @@ go build -o ad .
 
 ## Configuration
 
+Create an API token in your alwaysdata profile, then save it once:
+
 ```sh
-export ALWAYSDATA_API_KEY=...      # API token, from your alwaysdata profile
+ad auth login      # asks for the key (hidden) and the account name (optional)
+ad auth status     # which key is used, and whether the API accepts it
+ad auth logout     # removes the saved key
+```
+
+`login` checks the key against the API and saves it, with the account name, in
+the system keychain (macOS Keychain, Windows Credential Manager, or Secret
+Service on Linux). Only one account is saved. The key is never a command-line
+value; it can also be piped, in which case the account only comes from
+`--account`:
+
+```sh
+pass show alwaysdata/api-key | ad auth login --account myaccount
+```
+
+Environment variables take precedence over the saved key:
+
+```sh
+export ALWAYSDATA_API_KEY=...      # use this key instead of the saved one
 export ALWAYSDATA_ACCOUNT=...      # account name (optional)
 ```
+
+With `ALWAYSDATA_API_KEY` set, the saved account is ignored too. With only
+`ALWAYSDATA_ACCOUNT` set, it replaces the saved account.
+
+On a Linux machine without a Secret Service (a headless server, typically),
+`login` fails: use the environment variable.
+
+On macOS the key is stored through the `security` tool, so another program
+running in your session, an AI assistant included, may be able to read it back.
 
 ## Usage
 

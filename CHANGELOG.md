@@ -3,6 +3,19 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `ad auth login`, `status` and `logout`: the API key and account name can be
+  saved once in the system keychain instead of being exported every time.
+  `ALWAYSDATA_API_KEY` still takes precedence.
+
+### Security
+
+- The API key is never a command-line value, is not displayed, and is redacted
+  from API error messages.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added
