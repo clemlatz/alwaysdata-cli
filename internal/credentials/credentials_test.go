@@ -2,9 +2,11 @@ package credentials
 
 import (
 	"errors"
+	"os/exec"
 	"strings"
 	"testing"
 
+	"github.com/godbus/dbus/v5"
 	"github.com/zalando/go-keyring"
 )
 
@@ -69,6 +71,28 @@ func TestKeychainUnavailable(t *testing.T) {
 	for name, err := range map[string]error{"load": loadErr, "save": k.Save(Credentials{APIKey: "K"}), "delete": k.Delete()} {
 		if !errors.Is(err, backend) {
 			t.Errorf("%s: err = %v", name, err)
+		}
+	}
+}
+
+func TestKeychainDeleteWithoutKeychain(t *testing.T) {
+	cases := []struct {
+		backend error
+		absent  bool
+	}{
+		{keyring.ErrUnsupportedPlatform, true},
+		{dbus.Error{Name: "org.freedesktop.DBus.Error.ServiceUnknown"}, true},
+		{&exec.Error{Name: "dbus-launch", Err: exec.ErrNotFound}, true},
+		// Trousseau présent mais en échec : une clé peut y rester.
+		{dbus.Error{Name: "org.freedesktop.Secret.Error.IsLocked"}, false},
+		{&exec.Error{Name: "security", Err: exec.ErrNotFound}, false},
+		{errors.New("boom"), false},
+	}
+	for _, c := range cases {
+		keyring.MockInitWithError(c.backend)
+		err := (Keychain{}).Delete()
+		if err == nil || errors.Is(err, ErrNoKeychain) != c.absent {
+			t.Errorf("%v: err = %v", c.backend, err)
 		}
 	}
 }

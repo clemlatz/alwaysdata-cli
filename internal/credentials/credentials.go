@@ -4,7 +4,10 @@ package credentials
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"os/exec"
 
+	"github.com/godbus/dbus/v5"
 	"github.com/zalando/go-keyring"
 )
 
@@ -22,6 +25,27 @@ type Credentials struct {
 
 // ErrNotFound signale qu'aucune clé n'est enregistrée.
 var ErrNotFound = errors.New("no saved credentials")
+
+// ErrNoKeychain signale qu'aucun trousseau n'est joignable.
+var ErrNoKeychain = errors.New("no system keychain")
+
+// noKeychain ne reconnaît que les erreurs qui signifient l'absence de
+// trousseau, pas son échec (verrouillé, refusé...).
+func noKeychain(err error) bool {
+	var dbusErr dbus.Error
+	var execErr *exec.Error
+	switch {
+	case errors.Is(err, keyring.ErrUnsupportedPlatform):
+		return true
+	case errors.As(err, &dbusErr):
+		// Pas de Secret Service sur le bus.
+		return dbusErr.Name == "org.freedesktop.DBus.Error.ServiceUnknown"
+	case errors.As(err, &execErr):
+		// Pas de bus de session, et rien pour en lancer un.
+		return execErr.Name == "dbus-launch" && errors.Is(execErr.Err, exec.ErrNotFound)
+	}
+	return false
+}
 
 // Store conserve les identifiants.
 type Store interface {
@@ -59,8 +83,12 @@ func (Keychain) Save(c Credentials) error {
 }
 
 func (Keychain) Delete() error {
-	if err := keyring.Delete(service, user); err != nil && !errors.Is(err, keyring.ErrNotFound) {
-		return err
+	err := keyring.Delete(service, user)
+	switch {
+	case err == nil || errors.Is(err, keyring.ErrNotFound):
+		return nil
+	case noKeychain(err):
+		return fmt.Errorf("%w: %w", ErrNoKeychain, err)
 	}
-	return nil
+	return err
 }
