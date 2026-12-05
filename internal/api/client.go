@@ -74,7 +74,7 @@ func (c *Client) do(method, path string, query url.Values, body any, out any) (h
 	}
 
 	if resp.StatusCode >= 400 {
-		return resp.Header, errorFromResponse(resp.StatusCode, raw)
+		return resp.Header, errorFromResponse(resp.StatusCode, raw, c.apiKey)
 	}
 	if out != nil && len(bytes.TrimSpace(raw)) > 0 {
 		if err := json.Unmarshal(raw, out); err != nil {
@@ -94,7 +94,7 @@ func idFromLocation(header http.Header) (int, error) {
 	return id, nil
 }
 
-func errorFromResponse(status int, raw []byte) *Error {
+func errorFromResponse(status int, raw []byte, apiKey string) *Error {
 	kind := KindAPI
 	switch status {
 	case http.StatusUnauthorized, http.StatusForbidden:
@@ -106,9 +106,12 @@ func errorFromResponse(status int, raw []byte) *Error {
 	if msg == "" {
 		msg = http.StatusText(status)
 	}
-	message := fmt.Sprintf("API alwaysdata (%d) : %s", status, msg)
+	// Seul le corps reçu est masqué, pas le texte ajouté ensuite.
+	body := &Error{Message: msg}
+	redact(body, apiKey)
+	message := fmt.Sprintf("API alwaysdata (%d) : %s", status, body.Message)
 	if kind == KindAuth {
-		message += " — check ALWAYSDATA_API_KEY; if the token belongs to another account or customer, also set ALWAYSDATA_ACCOUNT"
+		message += " — check the API key (`ad auth login` or ALWAYSDATA_API_KEY); if the token belongs to another account or customer, also set the account (`ad auth login --account` or ALWAYSDATA_ACCOUNT)"
 	}
 	return &Error{Kind: kind, Status: status, Message: message}
 }

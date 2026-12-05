@@ -124,3 +124,44 @@ func TestAuthErrorMentionsEnvironmentVariables(t *testing.T) {
 		}
 	}
 }
+
+func TestErrorRedactsAPIKey(t *testing.T) {
+	const key = `k3y"<x>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(401)
+		w.Write([]byte(`bad token k3y"<x> {"token":"k3y\"<x>","other":"k3y\"<x>"}`))
+	}))
+	defer srv.Close()
+
+	err := New(srv.URL, key, "").Do("GET", "/x/", nil, nil, nil)
+	if err == nil {
+		t.Fatal("erreur attendue")
+	}
+	msg := err.Error()
+	for _, form := range []string{key, `k3y\"<x>`, `k3y\"<x>`} {
+		if strings.Contains(msg, form) {
+			t.Fatalf("clé présente (%s): %s", form, msg)
+		}
+	}
+	if !strings.Contains(msg, "[redacted]") {
+		t.Fatalf("message = %s", msg)
+	}
+}
+
+func TestAuthErrorMentionsLogin(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(401)
+	}))
+	defer srv.Close()
+
+	// Une clé qui figure dans le texte fixe ne doit pas l'abîmer.
+	err := New(srv.URL, "API", "").Do("GET", "/x/", nil, nil, nil)
+	if err == nil {
+		t.Fatal("erreur attendue")
+	}
+	for _, want := range []string{"ad auth login", "ALWAYSDATA_API_KEY", "ALWAYSDATA_ACCOUNT"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("%q absent: %s", want, err)
+		}
+	}
+}
