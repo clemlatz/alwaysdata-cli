@@ -46,7 +46,8 @@ func newAuthCmd(a *app) *cobra.Command {
 		Use:   "auth",
 		Short: "Save or check the API key",
 		Long: `Save the API key in the system keychain, so it does not have to be provided
-on every use. ALWAYSDATA_API_KEY, when set, takes precedence over the saved key.
+on every use. ALWAYSDATA_API_KEY, when set, takes precedence over the saved key
+(with --json, login and logout report it as "environment_overrides").
 These commands only change local state: they need no --apply.`,
 		// Sans RunE, cobra accepterait un nom inconnu et sortirait avec 0.
 		Args: func(cmd *cobra.Command, args []string) error {
@@ -100,7 +101,7 @@ then only taken from --account.`,
 				return keychainError("cannot save the API key in the system keychain: %v", err)
 			}
 			if a.asJSON {
-				return writeJSON(a.out, map[string]any{"saved": true, "account": account})
+				return writeJSON(a.out, map[string]any{"saved": true, "account": account, "environment_overrides": a.env.APIKey != ""})
 			}
 			fmt.Fprintln(a.out, "Key saved to the system keychain.")
 			if a.env.APIKey != "" {
@@ -169,7 +170,7 @@ func newAuthLogoutCmd(a *app) *cobra.Command {
 				return keychainError("cannot remove the saved API key from the system keychain: %v", err)
 			}
 			if a.asJSON {
-				return writeJSON(a.out, map[string]any{"removed": true})
+				return writeJSON(a.out, map[string]any{"removed": true, "environment_overrides": a.env.APIKey != ""})
 			}
 			fmt.Fprintln(a.out, "Saved key removed.")
 			if a.env.APIKey != "" {

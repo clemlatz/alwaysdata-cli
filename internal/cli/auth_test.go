@@ -209,3 +209,21 @@ func TestAuthAloneShowsHelp(t *testing.T) {
 		t.Fatalf("code %d: %s%s", code, out, stderr)
 	}
 }
+
+func TestAuthJSONReportsEnvironmentOverride(t *testing.T) {
+	url := newAuthServer(t, 200).url
+	for _, envKey := range []string{"", "ENV"} {
+		for _, command := range []string{"login", "logout"} {
+			env := loginEnv(url, &fakeStore{})
+			env.APIKey = envKey
+			_, out, stderr := runAuth(env, command, "--json")
+			var got map[string]any
+			if err := json.Unmarshal([]byte(out), &got); err != nil {
+				t.Fatalf("%v: %s%s", err, out, stderr)
+			}
+			if got["environment_overrides"] != (envKey != "") {
+				t.Errorf("%s avec %q: %v", command, envKey, got)
+			}
+		}
+	}
+}

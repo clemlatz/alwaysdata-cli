@@ -30,7 +30,8 @@ value; it can also be piped, in which case the account only comes from
 pass show alwaysdata/api-key | ad auth login --account myaccount
 ```
 
-Environment variables take precedence over the saved key:
+Environment variables take precedence over the saved key (with `--json`, `login`
+and `logout` report it as `environment_overrides`):
 
 ```sh
 export ALWAYSDATA_API_KEY=...      # use this key instead of the saved one
