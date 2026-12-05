@@ -33,7 +33,9 @@ func (a *app) credentials() (credentials.Credentials, string, error) {
 		return fail(missing)
 	}
 	if err != nil {
-		return fail(fmt.Sprintf("cannot read the saved API key from the system keychain: %v — set ALWAYSDATA_API_KEY, or run `ad auth login` again", err))
+		// La provenance reste le trousseau : c'est lui qui ne peut pas être lu.
+		_, _, failure := fail(fmt.Sprintf("cannot read the saved API key from the system keychain: %v — set ALWAYSDATA_API_KEY, or run `ad auth login` again", err))
+		return credentials.Credentials{}, sourceKeychain, failure
 	}
 	if a.env.Account != "" {
 		saved.Account = a.env.Account

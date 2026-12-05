@@ -198,3 +198,7 @@ func TestLogout(t *testing.T) {
 		t.Fatalf("code %d: %s", code, stderr)
 	}
 }
+
+func TestStatusUnreadableKeychain(t *testing.T) {
+	checkStatus(t, Env{Store: &fakeStore{err: errors.New("boom")}}, 3, "keychain", "-", "-")
+}
